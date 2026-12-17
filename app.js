@@ -56,14 +56,43 @@ render(equipments);
 // ---------- P3: ค้นหา ----------
 const searchInput = document.querySelector("#search");
 
-function applyFilters() {
-const keyword = searchInput.value.trim().toLowerCase();
-const result = equipments.filter((item) =>
-item.name.toLowerCase().includes(keyword));
-render(result);
+// ---------- P4: กรองตามหมวด และนับจำนวน ----------
+const categorySelect = document.querySelector("#category");
+const summary = document.querySelector("#summary");
+
+const categories = [...new Set(equipments.map((item) => item.category))];
+
+categories.forEach((name) => {
+  const option = document.createElement("option");
+  option.value = name;
+  option.textContent = name;
+  categorySelect.append(option);
+});
+
+function updateSummary(list) {
+  const available = list.reduce(
+    (count, item) => (item.status === "available" ? count + 1 : count),
+    0,
+  );
+
+  summary.textContent = `ว่าง ${available} / ทั้งหมด ${list.length}`;
 }
 
-searchInput.addEventListener("input", applyFilters);
+function applyFilters() {
+  const keyword = searchInput.value.trim().toLowerCase();
+  const selected = categorySelect.value;
 
-// ---------- เริ่มทํา งาน (ส่วนนี้อยู่ท้ายไฟล์เสมอ) ----------
+  const result = equipments.filter((item) => {
+    const matchName = item.name.toLowerCase().includes(keyword);
+    const matchCategory = selected === "" || item.category === selected;
+    return matchName && matchCategory;
+  });
+
+  render(result);
+  updateSummary(result);
+}
+
+// ---------- เริ่มทำงาน: อยู่ท้ายไฟล์ ----------
+searchInput.addEventListener("input", applyFilters);
+categorySelect.addEventListener("change", applyFilters);
 applyFilters();
